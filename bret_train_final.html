@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>BRET — TRAIN</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--surface:#111;--surface2:#181818;--surface3:#202020;--border:#2a2a2a;--gold:#c9a84c;--gold-light:#e8c96a;--silver:#a8b2c0;--silver-light:#c8d4e0;--lime:#a8e63d;--lime-dark:#7ab82a;--red:#e63d3d;--text:#f0f0f0;--text-muted:#666;--text-dim:#444;--radius:12px;--radius-sm:8px;--accent:var(--gold)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden}
+body.light{--bg:#f2f2f2;--surface:#fff;--surface2:#e8e8e8;--surface3:#ddd;--border:#ccc;--text:#111;--text-muted:#555;--text-dim:#999}
+/* HEADER */
+.hdr{background:linear-gradient(135deg,#0d0d0d,#1a1500);border-bottom:1px solid var(--border);padding:16px 20px 14px;position:sticky;top:0;z-index:100}
+.hdr-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:4px;background:linear-gradient(90deg,var(--gold),var(--silver-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hdr-right{text-align:right}
+.date-txt{font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);line-height:1.7}
+.hdr-mid{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sess-timer{font-family:'DM Mono',monospace;font-size:13px;color:var(--gold);letter-spacing:3px;min-height:18px}
+.hdr-actions{display:flex;gap:8px;align-items:center}
+.save-status{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--text-muted)}
+.theme-btn{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 12px;color:var(--text-muted);font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;cursor:pointer}
+/* WEEKLY BAR */
+.wk-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.day-pill{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 4px;text-align:center;cursor:pointer;transition:all .2s}
+.day-pill.today{border-color:var(--gold);background:rgba(201,168,76,.08)}
+.day-pill.done{border-color:var(--lime-dark);background:rgba(168,230,61,.08)}
+.day-pill.skipped{border-color:var(--red);background:rgba(230,61,61,.06)}
+.dp-lbl{font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:2px;color:var(--text-muted);display:block}
+.day-pill.today .dp-lbl{color:var(--gold)}.day-pill.done .dp-lbl{color:var(--lime)}.day-pill.skipped .dp-lbl{color:var(--red)}
+.dp-sub{font-size:8px;color:var(--text-dim);font-family:'DM Mono',monospace;display:block;margin-top:1px}
+/* MAIN */
+.main{padding:18px 18px 130px}
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 8px;text-align:center;cursor:pointer}
+.stat-card:active{border-color:var(--gold)}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:28px;line-height:1;margin-bottom:3px}
+.stat-num.g{color:var(--gold)}.stat-num.l{color:var(--lime)}.stat-num.s{color:var(--silver)}
+.stat-lbl{font-size:8px;color:var(--text-muted);letter-spacing:2px;font-family:'DM Mono',monospace}
+/* BANNERS */
+.banner{border-radius:var(--radius-sm);padding:9px 12px;margin-bottom:9px;display:flex;align-items:center;gap:10px}
+.banner.gold{background:rgba(201,168,76,.1);border:1px solid var(--gold)}
+.banner.purple{background:rgba(155,89,182,.1);border:1px solid #9b59b6}
+.banner-txt{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1px;flex:1}
+.banner.gold .banner-txt{color:var(--gold)}.banner.purple .banner-txt{color:#9b59b6}
+.bounce{animation:bnc 1s infinite}
+@keyframes bnc{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+/* SECTION */
+.sec-title{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:3px;color:var(--silver);margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.sec-title::before{content:'';width:3px;height:16px;background:var(--gold);border-radius:2px}
+/* WORKOUT CARD */
+.wo-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden;transition:all .3s}
+.wo-card.active-sess{border-color:var(--gold);box-shadow:0 0 20px rgba(201,168,76,.12)}
+.wo-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer}
+.wo-title{flex:1}
+.wo-day{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:2px;color:var(--gold);line-height:1}
+.wo-sub{font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace;letter-spacing:1px;margin-top:2px}
+.wo-right{display:flex;align-items:center;gap:8px}
+.badge{font-size:9px;font-family:'DM Mono',monospace;letter-spacing:1px;padding:3px 9px;border-radius:20px;border:1px solid}
+.badge.done{color:var(--lime);border-color:var(--lime-dark);background:rgba(168,230,61,.08)}
+.badge.skipped{color:var(--red);border-color:var(--red);background:rgba(230,61,61,.06)}
+.badge.pending{color:var(--text-muted);border-color:var(--border)}
+.badge.active{color:var(--gold);border-color:var(--gold);background:rgba(201,168,76,.1);animation:pgold 2s infinite}
+@keyframes pgold{0%,100%{box-shadow:0 0 0 0 rgba(201,168,76,.3)}50%{box-shadow:0 0 0 3px rgba(201,168,76,0)}}
+.chevron{color:var(--text-dim);font-size:15px;transition:transform .3s}
+.wo-card.open .chevron{transform:rotate(90deg)}
+.wo-body{display:none;padding:0 16px 14px;border-top:1px solid var(--border)}
+.wo-card.open .wo-body{display:block}
+/* META CHIPS */
+.meta-row{display:flex;gap:6px;padding:8px 0 4px}
+.meta-chip{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-family:'DM Mono',monospace;font-size:8px;color:var(--text-muted);letter-spacing:1px;flex:1;text-align:center}
+.meta-chip span{display:block;font-size:17px;font-family:'Bebas Neue',sans-serif;color:var(--gold);letter-spacing:2px;margin-top:1px}
+/* PROGRESS */
+.prog-wrap{background:var(--surface3);border-radius:4px;height:3px;margin:6px 0 8px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--lime-dark),var(--lime));border-radius:4px;transition:width .4s}
+/* CONTROLS */
+.ctrl-row{display:flex;gap:8px;padding:8px 0}
+.btn{flex:1;padding:11px;border-radius:var(--radius-sm);border:none;font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:2px;cursor:pointer;transition:all .2s}
+.btn:active{transform:scale(.97)}
+.btn-start{background:linear-gradient(135deg,var(--gold),var(--gold-light));color:#000}
+.btn-skip{background:var(--surface3);color:var(--red);border:1px solid var(--red);flex:0 0 auto;padding:11px 14px}
+.btn-done{background:linear-gradient(135deg,var(--lime-dark),var(--lime));color:#000}
+.btn-edit{background:var(--surface3);color:var(--silver);border:1px solid var(--border)}
+/* EXERCISE */
+.ex-item{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:7px;overflow:hidden;transition:border-color .2s}
+.ex-item.done{border-color:var(--lime-dark)}.ex-item.flagged{border-color:var(--gold)}.ex-item.is-pr{border-color:#9b59b6}
+.ex-hdr{display:flex;align-items:center;padding:10px 12px;cursor:pointer;gap:6px}
+.ex-name{font-size:13px;font-weight:500;color:var(--text);flex:1}
+.ex-target{font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted)}
+.tag{font-size:8px;font-family:'DM Mono',monospace;padding:2px 5px;border-radius:4px;border:1px solid;white-space:nowrap}
+.tag.gold{color:var(--gold);border-color:var(--gold);animation:flkr 2s infinite}
+.tag.purple{color:#9b59b6;border-color:#9b59b6}
+@keyframes flkr{0%,100%{opacity:1}50%{opacity:.5}}
+.ex-check{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;transition:all .2s}
+.ex-item.done .ex-check{background:var(--lime);border-color:var(--lime);color:#000}
+/* SET LOGGER */
+.set-logger{display:none;padding:0 12px 12px;border-top:1px solid var(--border)}
+.ex-item.open .set-logger{display:block}
+.prev-row{font-family:'DM Mono',monospace;font-size:9px;color:var(--text-dim);padding:6px 0 5px;border-bottom:1px solid var(--border);margin-bottom:6px;letter-spacing:1px}
+.set-hdr{display:grid;grid-template-columns:30px 1fr 1fr 38px 38px;gap:5px;margin:6px 0 3px}
+.set-lbl{font-family:'DM Mono',monospace;font-size:8px;color:var(--text-dim);text-align:center;letter-spacing:1px}
+.set-row{display:grid;grid-template-columns:30px 1fr 1fr 38px 38px;gap:5px;align-items:center;margin-bottom:5px}
+.set-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);text-align:center}
+.set-inp{background:var(--surface3);border:1px solid var(--border);border-radius:6px;padding:9px 4px;color:var(--text);font-family:'DM Mono',monospace;font-size:14px;text-align:center;width:100%;-webkit-appearance:none}
+.set-inp:focus{outline:none;border-color:var(--gold)}
+.set-inp::placeholder{color:var(--text-dim);font-size:9px}
+.set-inp.hint{border-color:rgba(168,230,61,.2)}
+.set-btn{width:34px;height:34px;border-radius:50%;border:2px solid var(--border);background:transparent;color:var(--text-muted);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.set-btn.done{background:var(--lime);border-color:var(--lime);color:#000}
+.rest-btn{width:34px;height:34px;border-radius:50%;border:2px solid var(--border);background:transparent;color:var(--text-dim);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rest-btn:active{background:rgba(201,168,76,.2);border-color:var(--gold)}
+.orm-line{font-family:'DM Mono',monospace;font-size:9px;color:var(--text-dim);text-align:right;margin:3px 0 6px;letter-spacing:1px}
+/* FEEL */
+.feel-wrap{margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.feel-lbl{font-family:'DM Mono',monospace;font-size:8px;color:var(--text-muted);letter-spacing:2px;margin-bottom:5px}
+.feel-row{display:flex;gap:5px}
+.feel-btn{flex:1;padding:9px 2px;border-radius:6px;border:1px solid var(--border);background:var(--surface3);font-size:17px;cursor:pointer}
+.feel-btn.sel{border-color:var(--gold);background:rgba(201,168,76,.1)}
+/* NOTES */
+.notes-wrap{margin-top:8px}
+.notes-lbl{font-family:'DM Mono',monospace;font-size:8px;color:var(--text-dim);letter-spacing:2px;margin-bottom:3px}
+.notes-ta{width:100%;background:var(--surface3);border:1px solid var(--border);border-radius:6px;padding:8px 10px;color:var(--text);font-family:'Inter',sans-serif;font-size:12px;resize:none;height:50px}
+.notes-ta:focus{outline:none;border-color:var(--silver)}
+.notes-ta::placeholder{color:var(--text-dim)}
+.sess-notes{padding-top:8px;border-top:1px solid var(--border);margin-top:6px}
+/* REST OVERLAY */
+.rest-overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:500;display:none;align-items:center;justify-content:center;flex-direction:column;gap:20px}
+.rest-overlay.show{display:flex}
+.rest-ring{width:180px;height:180px;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.rest-ring svg{position:absolute;top:0;left:0;width:180px;height:180px;transform:rotate(-90deg)}
+.rest-count{font-family:'Bebas Neue',sans-serif;font-size:68px;color:var(--text);letter-spacing:3px;line-height:1;position:relative;z-index:1}
+.rest-lbl{font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);letter-spacing:3px;position:relative;z-index:1}
+.rest-skip{background:var(--surface2);border:1px solid var(--border);color:var(--silver);font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:3px;padding:12px 36px;border-radius:var(--radius);cursor:pointer}
+/* CHART MODAL */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:400;display:none;overflow-y:auto;padding:20px}
+.modal.show{display:block}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;color:var(--gold)}
+.close-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text-muted);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center}
+.chart-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:14px}
+.chart-lbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--text-muted);letter-spacing:2px;margin-bottom:10px}
+canvas{width:100%!important}
+/* BODY PAGE */
+.w-entry-row{display:flex;gap:10px;margin-bottom:14px;align-items:center}
+.w-inp{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;color:var(--text);font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;text-align:center;-webkit-appearance:none}
+.w-inp:focus{outline:none;border-color:var(--gold)}
+.btn-log-w{background:linear-gradient(135deg,var(--gold),var(--gold-light));color:#000;border:none;border-radius:var(--radius-sm);padding:12px 18px;font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:2px;cursor:pointer}
+.photo-upload{background:var(--surface2);border:2px dashed var(--border);border-radius:var(--radius);padding:18px;text-align:center;cursor:pointer;margin-bottom:10px;display:block}
+.photo-upload:active{border-color:var(--gold)}
+.photo-upload-lbl{font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);letter-spacing:1px}
+.photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.photo-thumb{border-radius:var(--radius-sm);overflow:hidden;position:relative;aspect-ratio:1;background:var(--surface2)}
+.photo-thumb img{width:100%;height:100%;object-fit:cover}
+.photo-date{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.7);font-family:'DM Mono',monospace;font-size:8px;color:var(--text-muted);padding:3px 6px}
+.w-hist-row{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:7px;display:flex;align-items:center}
+.w-hist-info{flex:1}
+.w-hist-date{font-family:'DM Mono',monospace;font-size:9px;color:var(--text-muted);letter-spacing:1px}
+.w-hist-val{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--gold);letter-spacing:2px;margin-top:1px}
+/* HISTORY */
+.hist-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+.hist-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.hist-dot.done{background:var(--lime)}.hist-dot.skipped{background:var(--red)}
+.hist-info{flex:1}
+.hist-date{font-family:'DM Mono',monospace;font-size:9px;color:var(--text-muted);letter-spacing:1px}
+.hist-title{font-size:13px;font-weight:500;margin-top:2px}
+.hist-meta{font-family:'DM Mono',monospace;font-size:9px;color:var(--text-muted);margin-top:1px}
+.hist-vol{font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--gold);text-align:right;line-height:1.1}
+.hist-vol-lbl{font-size:8px;color:var(--text-muted);font-family:'DM Mono',monospace}
+/* EXPORT */
+.export-btn{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--silver);font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:3px;padding:12px;border-radius:var(--radius);cursor:pointer;margin-bottom:14px}
+.export-btn:active{border-color:var(--gold);color:var(--gold)}
+/* NAV */
+.bot-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(10,10,10,.96);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;z-index:100}
+.nav-item{flex:1;padding:11px 8px 17px;text-align:center;cursor:pointer}
+.nav-ico{font-size:20px;margin-bottom:2px}
+.nav-lbl{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:1px;color:var(--text-muted)}
+.nav-item.active .nav-lbl{color:var(--gold)}
+.nav-item.active .nav-ico{filter:drop-shadow(0 0 5px var(--gold))}
+/* MISC */
+.page{display:none}.page.active{display:block}
+.toast{position:fixed;top:90px;left:50%;transform:translateX(-50%) translateY(-16px);background:var(--surface2);border:1px solid var(--gold);color:var(--gold);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1px;padding:9px 18px;border-radius:20px;opacity:0;transition:all .3s;z-index:999;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- REST OVERLAY -->
+<div class="rest-overlay" id="restOverlay">
+  <div class="rest-ring">
+    <svg viewBox="0 0 180 180">
+      <circle cx="90" cy="90" r="82" fill="none" stroke="#222" stroke-width="6"/>
+      <circle id="restArc" cx="90" cy="90" r="82" fill="none" stroke="var(--gold)" stroke-width="6" stroke-linecap="round" stroke-dasharray="515" stroke-dashoffset="0"/>
+    </svg>
+    <div class="rest-count" id="restCount">90</div>
+    <div class="rest-lbl">REST</div>
+  </div>
+  <button class="rest-skip" onclick="skipRest()">SKIP REST</button>
+</div>
+
+<!-- CHART MODAL -->
+<div class="modal" id="chartModal">
+  <div class="modal-hdr">
+    <div class="modal-title" id="chartTitle">TREND</div>
+    <button class="close-btn" onclick="document.getElementById('chartModal').classList.remove('show')">✕</button>
+  </div>
+  <div class="chart-wrap"><canvas id="modalChart" height="180"></canvas></div>
+</div>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-top">
+    <div class="logo">BRET — TRAIN</div>
+    <div class="hdr-right"><div class="date-txt" id="dateTxt"></div></div>
+  </div>
+  <div class="hdr-mid">
+    <div class="sess-timer" id="sessTimer"></div>
+    <div class="hdr-actions">
+      <div class="save-status" id="saveStatus"></div>
+      <button class="theme-btn" onclick="toggleTheme()">☀/☾</button>
+    </div>
+  </div>
+  <div class="wk-bar" id="wkBar"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- LOG PAGE -->
+<div class="page active" id="page-log">
+  <div class="main">
+    <div class="stats-row">
+      <div class="stat-card" onclick="openChart('completions')"><div class="stat-num g" id="statWeek">0/5</div><div class="stat-lbl">THIS WEEK</div></div>
+      <div class="stat-card" onclick="openChart('streak')"><div class="stat-num l" id="statStreak">0</div><div class="stat-lbl">WK STREAK</div></div>
+      <div class="stat-card" onclick="openChart('volume')"><div class="stat-num s" id="statVol">—</div><div class="stat-lbl">VOL (lbs)</div></div>
+    </div>
+    <div id="prBanners"></div>
+    <div id="olBanners"></div>
+    <div class="sec-title">THIS WEEK'S WORKOUTS</div>
+    <div id="woCards"></div>
+  </div>
+</div>
+
+<!-- HISTORY PAGE -->
+<div class="page" id="page-history">
+  <div class="main">
+    <div class="sec-title">WORKOUT HISTORY</div>
+    <button class="export-btn" onclick="exportCSV()">⬇ EXPORT AS CSV</button>
+    <div id="histList"></div>
+  </div>
+</div>
+
+<!-- BODY PAGE -->
+<div class="page" id="page-body">
+  <div class="main">
+    <div class="sec-title">WEIGHT TRACKER</div>
+    <div class="w-entry-row">
+      <input type="number" class="w-inp" id="wInp" placeholder="215.3" step="0.1">
+      <button class="btn-log-w" onclick="logWeight()">LOG</button>
+    </div>
+    <div class="chart-wrap"><div class="chart-lbl">WEIGHT TREND — LBS</div><canvas id="wChart" height="130"></canvas></div>
+    <div class="sec-title">PROGRESS PHOTOS</div>
+    <label class="photo-upload"><input type="file" accept="image/*" style="display:none" onchange="addPhoto(event)"><div class="photo-upload-lbl">📷  TAP TO ADD PROGRESS PHOTO</div></label>
+    <div class="photo-grid" id="photoGrid"></div>
+    <div class="sec-title">RECENT ENTRIES</div>
+    <div id="wList"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="bot-nav">
+  <div class="nav-item active" onclick="switchPage('log',this)"><div class="nav-ico">⚡</div><div class="nav-lbl">LOG</div></div>
+  <div class="nav-item" onclick="switchPage('history',this)"><div class="nav-ico">📋</div><div class="nav-lbl">HISTORY</div></div>
+  <div class="nav-item" onclick="switchPage('body',this)"><div class="nav-ico">⚖️</div><div class="nav-lbl">BODY</div></div>
+</div>
+
+<script>
+// ── WORKOUT DATA ──
+const WO = [
+  {id:'mon',day:'MON',name:'UPPER BODY STRENGTH',ex:[
+    {id:'cp',n:'Bowflex Chest Press',s:3,lo:10,hi:12},
+    {id:'br',n:'Dumbbell Bent-Over Row',s:3,lo:8,hi:10,each:true},
+    {id:'sp',n:'Dumbbell Shoulder Press',s:3,lo:8,hi:10},
+    {id:'fly',n:'Bowflex Fly',s:3,lo:10,hi:12},
+    {id:'curl',n:'Curl to Press',s:3,lo:8,hi:10},
+    {id:'tri',n:'Tricep Overhead Extension',s:3,lo:10,hi:12},
+  ]},
+  {id:'wed',day:'WED',name:'CONDITIONING + CORE',ex:[
+    {id:'bike',n:'Bike Intervals',s:4,lo:1,hi:1,note:'90s hard/60s easy',nw:true},
+    {id:'db',n:'Dead Bug',s:3,lo:10,hi:10,each:true,nw:true},
+    {id:'kbs',n:'Kettlebell Swing',s:3,lo:12,hi:15},
+    {id:'plank',n:'Plank Hold',s:3,lo:30,hi:45,note:'sec',nw:true},
+    {id:'rt',n:'Russian Twist',s:3,lo:10,hi:12,each:true},
+    {id:'gb',n:'Glute Bridge',s:3,lo:12,hi:15,nw:true},
+  ]},
+  {id:'fri',day:'FRI',name:'UPPER BODY STRENGTH II',ex:[
+    {id:'ip',n:'Bowflex Incline Press',s:3,lo:10,hi:12},
+    {id:'sr',n:'Bowflex Seated Row',s:3,lo:10,hi:12},
+    {id:'lr',n:'Dumbbell Lateral Raise',s:3,lo:12,hi:15},
+    {id:'ap',n:'Arnold Press',s:3,lo:8,hi:10},
+    {id:'flh',n:'Bowflex Fly Low-to-High',s:3,lo:10,hi:12},
+    {id:'hc',n:'Hammer Curl',s:3,lo:10,hi:12},
+    {id:'tk',n:'Tricep Kickback',s:3,lo:10,hi:12,each:true},
+    {id:'fp',n:'Bowflex Face Pull',s:3,lo:15,hi:15},
+  ]},
+  {id:'sat',day:'SAT',name:'LOWER BODY STRENGTH',ex:[
+    {id:'gs',n:'Goblet Squat',s:4,lo:10,hi:12},
+    {id:'rdl',n:'Romanian Deadlift',s:3,lo:8,hi:10,each:true},
+    {id:'rl',n:'Reverse Lunge',s:3,lo:8,hi:10,each:true},
+    {id:'sumo',n:'Kettlebell Sumo Squat',s:3,lo:12,hi:15},
+    {id:'su',n:'Step-Up',s:3,lo:8,hi:10,each:true},
+    {id:'calf',n:'Calf Raise',s:3,lo:18,hi:20,nw:true},
+  ]},
+  {id:'sun',day:'SUN',name:'MOBILITY + LIGHT CARDIO',ex:[
+    {id:'be',n:'Easy Bike',s:1,lo:20,hi:20,note:'min',nw:true},
+    {id:'cc',n:'Cat/Cow',s:2,lo:10,hi:10,nw:true},
+    {id:'wgs',n:'World Greatest Stretch',s:1,lo:60,hi:60,each:true,note:'sec',nw:true},
+    {id:'h90',n:'90/90 Hip Stretch',s:1,lo:60,hi:60,each:true,note:'sec',nw:true},
+    {id:'ttn',n:'Thread the Needle',s:1,lo:30,hi:30,each:true,note:'sec',nw:true},
+    {id:'cp2',n:'Childs Pose',s:1,lo:90,hi:90,note:'sec',nw:true},
+  ]},
+];
+const DAY_MAP = {1:'mon',3:'wed',5:'fri',6:'sat',0:'sun'};
+const CIRC = 515, REST_SEC = 90;
+const JKEY = '$2a$10$gm4sf2EzNF2heyEH6em8iuX8IMZStBfSmXzQojp8jw0Mj/1QMsQI2';
+const BIN_STORE = 'bret_bin_id';
+const THEME_STORE = 'bret_theme';
+const PHOTO_STORE = 'bret_photos';
+
+// ── STATE ──
+let state = {sessions:{},weightLog:[
+  {date:'2026-04-20',weight:213.5},{date:'2026-04-22',weight:212.3},
+  {date:'2026-04-27',weight:212.8},{date:'2026-05-02',weight:215.3}
+],history:[],prs:{}};
+let photos = [];
+let newPRs = [];
+let restInt = null, restLeft = REST_SEC;
+let sessInt = null, sessStart = null;
+let saveTO = null;
+
+// ── CLOUD ──
+async function cloudInit() {
+  const bid = localStorage.getItem(BIN_STORE);
+  setSaveStatus('loading');
+  if (bid) {
+    try {
+      const r = await fetch('https://api.jsonbin.io/v3/b/'+bid+'/latest', {headers:{'X-Master-Key':JKEY}});
+      if (r.ok) { const d = await r.json(); mergeState(d.record); setSaveStatus('saved'); renderAll(); return; }
+    } catch(e) {}
+  }
+  // Create bin
+  try {
+    const r = await fetch('https://api.jsonbin.io/v3/b', {method:'POST',
+      headers:{'Content-Type':'application/json','X-Master-Key':JKEY,'X-Bin-Name':'bret-train'},
+      body:JSON.stringify(state)});
+    if (r.ok) { const d = await r.json(); localStorage.setItem(BIN_STORE, d.metadata.id); setSaveStatus('saved'); }
+  } catch(e) { setSaveStatus('offline'); }
+}
+
+async function cloudSave() {
+  const bid = localStorage.getItem(BIN_STORE);
+  if (!bid) { await cloudInit(); return; }
+  setSaveStatus('saving');
+  try {
+    const r = await fetch('https://api.jsonbin.io/v3/b/'+bid, {method:'PUT',
+      headers:{'Content-Type':'application/json','X-Master-Key':JKEY},
+      body:JSON.stringify(state)});
+    setSaveStatus(r.ok ? 'saved' : 'offline');
+  } catch(e) { setSaveStatus('offline'); }
+}
+
+function mergeState(s) {
+  if (!s) return;
+  state = s;
+  if (!state.prs) state.prs = {};
+  if (!state.history) state.history = [];
+  if (!state.sessions) state.sessions = {};
+  if (!state.weightLog) state.weightLog = [];
+}
+
+function save() {
+  try { localStorage.setItem(PHOTO_STORE, JSON.stringify(photos)); } catch(e) {}
+  clearTimeout(saveTO);
+  saveTO = setTimeout(cloudSave, 1500);
+}
+
+function setSaveStatus(s) {
+  const el = document.getElementById('saveStatus');
+  if (!el) return;
+  const m = {saving:'⏳',saved:'✓ SAVED',offline:'⚠ OFFLINE',loading:'⟳'};
+  el.textContent = m[s] || '';
+  el.style.color = s==='saved'?'var(--lime)':s==='offline'?'var(--red)':'var(--text-muted)';
+}
+
+// ── HELPERS ──
+function wkKey(d=new Date()) {
+  const dt = new Date(d); dt.setHours(0,0,0,0); dt.setDate(dt.getDate()+4-(dt.getDay()||7));
+  const ys = new Date(dt.getFullYear(),0,1);
+  return dt.getFullYear()+'-'+String(Math.ceil((((dt-ys)/864e5)+1)/7)).padStart(2,'0');
+}
+function sKey(id,d=new Date()) { return wkKey(d)+'-'+id; }
+function getSess(id) {
+  const k = sKey(id);
+  if (!state.sessions[k]) state.sessions[k] = {status:'pending',ex:{},notes:'',startTime:null,endTime:null};
+  const s = state.sessions[k];
+  if (!s.ex) s.ex = {};
+  return s;
+}
+function todayId() { return DAY_MAP[new Date().getDay()] || null; }
+function orm(w,r) { if(!w||!r||r<1) return 0; return r===1?+w:Math.round(+w*(1+r/30)); }
+function sessVol(s) {
+  if (!s||!s.ex) return 0;
+  return Math.round(Object.values(s.ex).reduce((t,e)=>(e&&e.sets||[]).reduce((a,st)=>a+(st&&st.done&&st.w&&st.r?+st.w*+st.r:0),t),0));
+}
+function checkOL(eid) {
+  const logs=[];
+  for (const k of Object.keys(state.sessions).sort().reverse()) {
+    const s=state.sessions[k]; if(s.ex&&s.ex[eid]){logs.push(s.ex[eid]);if(logs.length>=2)break}
+  }
+  if (logs.length<2) return false;
+  const ex=WO.flatMap(w=>w.ex).find(e=>e.id===eid); if(!ex) return false;
+  return logs.every(l=>l.sets&&l.sets.every(s=>s.done&&+s.r>=ex.hi));
+}
+function getPrev(eid) {
+  for (const k of Object.keys(state.sessions).sort().reverse()) {
+    const s=state.sessions[k]; if(s.ex&&s.ex[eid]&&s.status==='done') return s.ex[eid];
+  }
+  return null;
+}
+
+// ── REST ──
+function startRest() {
+  restLeft=REST_SEC; document.getElementById('restOverlay').classList.add('show'); updateRestUI();
+  if(restInt) clearInterval(restInt);
+  restInt=setInterval(()=>{restLeft--;updateRestUI();if(restLeft<=0){skipRest();vibe();}},1000);
+}
+function updateRestUI() {
+  document.getElementById('restCount').textContent=restLeft;
+  document.getElementById('restArc').style.strokeDashoffset=(CIRC*(restLeft/REST_SEC)).toFixed(1);
+}
+function skipRest() { clearInterval(restInt); document.getElementById('restOverlay').classList.remove('show'); }
+function vibe() { if(navigator.vibrate) navigator.vibrate([200,100,200]); }
+
+// ── SESSION TIMER ──
+function startSessTimer(t) {
+  sessStart=new Date(t); if(sessInt) clearInterval(sessInt);
+  sessInt=setInterval(updateSessTimer,1000); updateSessTimer();
+}
+function updateSessTimer() {
+  if(!sessStart){document.getElementById('sessTimer').textContent='';return}
+  const e=Math.floor((Date.now()-sessStart)/1000);
+  document.getElementById('sessTimer').textContent=String(Math.floor(e/60)).padStart(2,'0')+':'+String(e%60).padStart(2,'0');
+}
+function stopSessTimer() { if(sessInt) clearInterval(sessInt); sessStart=null; document.getElementById('sessTimer').textContent=''; }
+
+// ── DATE ──
+function updateDate() {
+  const n=new Date(),D=['SUN','MON','TUE','WED','THU','FRI','SAT'],M=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  document.getElementById('dateTxt').innerHTML=D[n.getDay()]+' '+n.getDate()+' '+M[n.getMonth()]+' '+n.getFullYear()+'<br><span style="color:var(--text-dim)">'+n.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})+'</span>';
+}
+
+// ── WEEKLY BAR ──
+function renderBar() {
+  const tid=todayId();
+  document.getElementById('wkBar').innerHTML=WO.map(w=>{
+    const s=getSess(w.id);
+    const cls=s.status==='done'?'done':s.status==='skipped'?'skipped':w.id===tid?'today':'';
+    return '<div class="day-pill '+cls+'" onclick="scrollToCard(\''+w.id+'\')">'
+      +'<span class="dp-lbl">'+w.day+'</span>'
+      +'<span class="dp-sub">'+(s.status==='done'?'✓':s.status==='skipped'?'✗':'—')+'</span></div>';
+  }).join('');
+}
+function scrollToCard(id) { const el=document.getElementById('card-'+id); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+
+// ── STATS ──
+function renderStats() {
+  const done=WO.filter(w=>getSess(w.id).status==='done').length;
+  document.getElementById('statWeek').textContent=done+'/5';
+  let streak=0; const now=new Date();
+  for(let i=1;i<=52;i++){const d=new Date(now);d.setDate(d.getDate()-i*7);if(WO.filter(w=>state.sessions[wkKey(d)+'-'+w.id]?.status==='done').length===5)streak++;else break;}
+  document.getElementById('statStreak').textContent=streak;
+  const vol=WO.reduce((t,w)=>{const s=getSess(w.id);return t+(s.status==='done'?sessVol(s):0);},0);
+  document.getElementById('statVol').textContent=vol>=1000?(vol/1000).toFixed(1)+'K':vol||'—';
+}
+
+// ── BANNERS ──
+function renderPRBanners() {
+  const el=document.getElementById('prBanners'); if(!newPRs.length){el.innerHTML='';return;}
+  el.innerHTML=newPRs.map(p=>'<div class="banner purple"><span class="bounce">🏆</span><div class="banner-txt"><strong style="display:block;margin-bottom:2px">NEW PR — '+p.n+'</strong>Est. 1RM: '+p.orm+' lbs</div></div>').join('');
+}
+function renderOLBanners() {
+  const flags=WO.flatMap(w=>w.ex.filter(e=>checkOL(e.id)).map(e=>e.n));
+  document.getElementById('olBanners').innerHTML=flags.length?'<div class="banner gold"><span class="bounce">🔺</span><div class="banner-txt"><strong style="display:block;margin-bottom:2px">INCREASE WEIGHT</strong>'+flags.join(' · ')+'</div></div>':'';
+}
+
+// ── CARDS ──
+function renderCards() {
+  const cont=document.getElementById('woCards'); const tid=todayId(); cont.innerHTML='';
+  WO.forEach(w=>{
+    try {
+      const sess=getSess(w.id);
+      const isOpen=sess.status==='active'||(w.id===tid&&sess.status==='pending');
+      const doneEx=Object.keys(sess.ex||{}).filter(id=>sess.ex[id]&&sess.ex[id].done).length;
+      const pct=w.ex.length?(doneEx/w.ex.length)*100:0;
+      const vol=sess.status==='done'?sessVol(sess):0;
+      const dur=sess.startTime&&sess.endTime?Math.round((new Date(sess.endTime)-new Date(sess.startTime))/6e4):0;
+      const badge=sess.status==='done'?'<span class="badge done">DONE</span>'
+        :sess.status==='skipped'?'<span class="badge skipped">SKIPPED</span>'
+        :sess.status==='active'?'<span class="badge active">IN PROGRESS</span>'
+        :'<span class="badge pending">PENDING</span>';
+      const meta=sess.status==='done'?'<div class="meta-row">'
+        +'<div class="meta-chip">VOLUME<span>'+(vol>=1000?(vol/1000).toFixed(1)+'K':vol)+' lbs</span></div>'
+        +'<div class="meta-chip">DURATION<span>'+dur+' min</span></div>'
+        +'<div class="meta-chip">DONE<span>'+doneEx+'/'+w.ex.length+'</span></div></div>':'';
+      const ctrl=sess.status==='pending'||sess.status==='active'
+        ?'<div class="ctrl-row">'+(sess.status==='pending'
+          ?'<button class="btn btn-start" onclick="startSess(\''+w.id+'\')">START WORKOUT</button>'
+           +'<button class="btn btn-skip" onclick="skipSess(\''+w.id+'\')">SKIP</button>'
+          :'<button class="btn btn-done" onclick="finishSess(\''+w.id+'\')">FINISH WORKOUT ✓</button>')
+          +'</div>'
+        :sess.status==='done'?'<div class="ctrl-row"><button class="btn btn-edit" onclick="editSess(\''+w.id+'\')">✏️ EDIT</button></div>':'';
+      const sessNotes=sess.status!=='pending'?'<div class="sess-notes">'
+        +'<div class="notes-lbl">SESSION NOTES</div>'
+        +'<textarea class="notes-ta" placeholder="How did the session go?" onchange="updateSessNotes(\''+w.id+'\',this.value)"'+(sess.status==='done'&&!sess._edit?' disabled':'')+'>'+((sess.notes||''))+'</textarea></div>':'';
+      const card=document.createElement('div');
+      card.className='wo-card'+(isOpen?' open':'')+(sess.status==='active'?' active-sess':'');
+      card.id='card-'+w.id;
+      card.innerHTML='<div class="wo-hdr" onclick="toggleCard(\''+w.id+'\')">'
+        +'<div class="wo-title"><div class="wo-day">'+w.day+' — '+w.name+'</div>'
+        +'<div class="wo-sub">'+w.ex.length+' exercises'+(vol?' · '+(vol>=1000?(vol/1000).toFixed(1)+'K':vol)+' lbs':'')+'</div></div>'
+        +'<div class="wo-right">'+badge+'<div class="chevron">›</div></div></div>'
+        +'<div class="wo-body">'
+        +meta
+        +(sess.status!=='pending'?'<div class="prog-wrap"><div class="prog-fill" style="width:'+pct+'%"></div></div>':'')
+        +ctrl
+        +'<div id="exl-'+w.id+'">'+w.ex.map(e=>renderEx(e,sess,w.id)).join('')+'</div>'
+        +sessNotes+'</div>';
+      cont.appendChild(card);
+      if(sess.status==='active'&&sess.startTime) startSessTimer(sess.startTime);
+    } catch(err) { console.error('Card err',w.id,err); }
+  });
+}
+
+// ── EXERCISE ──
+function renderEx(ex,sess,wid) {
+  const exd = (sess.ex&&sess.ex[ex.id]) ? sess.ex[ex.id] : {sets:[],done:false,feel:null,notes:''};
+  const isActive = sess.status==='active';
+  const prev = getPrev(ex.id);
+  const isFlagged = checkOL(ex.id);
+  const bestOrm = ex.nw?0:Math.max(0,...(exd.sets||[]).filter(s=>s.w&&s.r).map(s=>orm(s.w,s.r)));
+  const isPR = !ex.nw&&state.prs[ex.id]&&bestOrm>=state.prs[ex.id]&&bestOrm>0;
+  let tgt = ex.s+'×'+(ex.lo===ex.hi?ex.hi:ex.lo+'-'+ex.hi)+(ex.each?'/side':'');
+  if(ex.note) tgt+=' · '+ex.note;
+  const prevStr = (prev&&prev.sets)?prev.sets.filter(s=>s.done&&(s.w||s.r)).map(s=>(s.w?s.w+'lb':'')+' ×'+(s.r||'—')).join(' | '):'';
+  const setsHtml = Array.from({length:ex.s},(_,i)=>{
+    const sd=(exd.sets&&exd.sets[i])?exd.sets[i]:{w:'',r:'',done:false};
+    const ps=prev&&prev.sets?prev.sets[i]:null;
+    return '<div class="set-row">'
+      +'<div class="set-num">S'+(i+1)+'</div>'
+      +'<input type="'+(ex.nw?'text':'number')+'" class="set-inp'+(ps&&ps.w?' hint':'')+'" placeholder="'+(ex.nw?'—':(ps&&ps.w?'~'+ps.w:'lbs'))+'" value="'+(ex.nw?'BW':(sd.w||''))+'" onchange="updSet(\''+wid+'\',\''+ex.id+'\','+i+',\'w\',this.value)"'+(isActive?'':' disabled')+'>'
+      +'<input type="number" class="set-inp'+(ps&&ps.r?' hint':'')+'" placeholder="'+(ps&&ps.r?'~'+ps.r:'reps')+'" value="'+(sd.r||'')+'" onchange="updSet(\''+wid+'\',\''+ex.id+'\','+i+',\'r\',this.value)"'+(isActive?'':' disabled')+'>'
+      +'<button class="set-btn'+(sd.done?' done':'')+'" onclick="toggleSet(\''+wid+'\',\''+ex.id+'\','+i+')"'+(isActive?'':' disabled')+'>✓</button>'
+      +'<button class="rest-btn" onclick="startRest()"'+(isActive?'':' disabled')+'>⏱</button>'
+      +'</div>';
+  }).join('');
+  const feelHtml = isActive
+    ?'<div class="feel-wrap"><div class="feel-lbl">HOW DID IT FEEL?</div><div class="feel-row">'+['😤','😐','😊','💪','🔥'].map((e,i)=>'<button class="feel-btn'+(exd.feel===i+1?' sel':'')+'" onclick="setFeel(\''+wid+'\',\''+ex.id+'\','+(i+1)+')">'+e+'</button>').join('')+'</div></div>'
+    :(exd.feel?'<div class="feel-wrap"><div class="feel-lbl">FELT</div><div class="feel-row">'+['😤','😐','😊','💪','🔥'].map((e,i)=>'<button class="feel-btn'+(exd.feel===i+1?' sel':'')+'" disabled>'+e+'</button>').join('')+'</div></div>':'');
+  return '<div class="ex-item'+(exd.done?' done':'')+(isFlagged?' flagged':'')+(isPR?' is-pr':'')+(exd._open?' open':'')+'" id="ex-'+wid+'-'+ex.id+'">'
+    +'<div class="ex-hdr" onclick="toggleEx(\''+wid+'\',\''+ex.id+'\')">'
+    +'<div class="ex-name">'+ex.n+'</div>'
+    +(isFlagged?'<span class="tag gold">↑ UP</span>':'')
+    +(isPR?'<span class="tag purple">🏆 PR</span>':'')
+    +'<div class="ex-target">'+tgt+'</div>'
+    +'<div class="ex-check">'+(exd.done?'✓':'')+'</div></div>'
+    +'<div class="set-logger">'
+    +(prevStr?'<div class="prev-row">LAST: '+prevStr+'</div>':'')
+    +'<div class="set-hdr"><div></div><div class="set-lbl">WEIGHT</div><div class="set-lbl">REPS</div><div class="set-lbl">✓</div><div class="set-lbl">⏱</div></div>'
+    +setsHtml
+    +(bestOrm&&!ex.nw?'<div class="orm-line">EST. 1RM: '+bestOrm+' lbs'+(state.prs[ex.id]?' · PR: '+state.prs[ex.id]+' lbs':'')+'</div>':'')
+    +feelHtml
+    +'<div class="notes-wrap"><div class="notes-lbl">NOTES</div><textarea class="notes-ta" placeholder="Form cues, weight to try..." onchange="updExNotes(\''+wid+'\',\''+ex.id+'\',this.value)"'+(isActive?'':' disabled')+'>'+(exd.notes||'')+'</textarea></div>'
+    +'</div></div>';
+}
+
+// ── INTERACTIONS ──
+function toggleCard(id) { document.getElementById('card-'+id).classList.toggle('open'); }
+function toggleEx(wid,eid) {
+  const el=document.getElementById('ex-'+wid+'-'+eid); el.classList.toggle('open');
+  const sess=getSess(wid); if(!sess.ex[eid]) sess.ex[eid]={sets:[],done:false,feel:null,notes:''};
+  sess.ex[eid]._open=el.classList.contains('open');
+}
+function startSess(id) {
+  const s=getSess(id); s.status='active'; s.startTime=new Date().toISOString();
+  save(); renderAll(); showToast("LET'S GO 🔥"); vibe();
+}
+function skipSess(id) {
+  const s=getSess(id); s.status='skipped'; addHist(id,'skipped');
+  save(); renderAll(); showToast('SKIPPED');
+}
+function finishSess(id) {
+  const s=getSess(id); s.status='done'; s.endTime=new Date().toISOString(); delete s._edit;
+  addHist(id,'done',s); save(); stopSessTimer(); renderAll(); showToast('DONE 🔥'); vibe();
+}
+function editSess(id) {
+  const s=getSess(id); s.status='active'; s._edit=true; save(); renderAll(); showToast('EDIT MODE');
+}
+function updSet(wid,eid,i,field,val) {
+  const sess=getSess(wid);
+  if(!sess.ex[eid]) sess.ex[eid]={sets:[],done:false,feel:null,notes:''};
+  if(!sess.ex[eid].sets[i]) sess.ex[eid].sets[i]={w:'',r:'',done:false};
+  sess.ex[eid].sets[i][field]=val;
+  if(!ex_nw(eid)&&sess.ex[eid].sets[i].w&&sess.ex[eid].sets[i].r) {
+    const o=orm(sess.ex[eid].sets[i].w,sess.ex[eid].sets[i].r);
+    if(o&&o>(state.prs[eid]||0)) {
+      state.prs[eid]=o;
+      const exObj=WO.flatMap(w=>w.ex).find(e=>e.id===eid);
+      if(!newPRs.find(p=>p.id===eid)) { newPRs.push({id:eid,n:exObj?exObj.n:eid,orm:o}); setTimeout(()=>{newPRs=[];renderPRBanners();},8000); }
+      renderPRBanners();
+    }
+  }
+  save();
+}
+function ex_nw(eid) { return !!(WO.flatMap(w=>w.ex).find(e=>e.id===eid)||{}).nw; }
+function toggleSet(wid,eid,i) {
+  const sess=getSess(wid);
+  if(!sess.ex[eid]) sess.ex[eid]={sets:[],done:false,feel:null,notes:''};
+  if(!sess.ex[eid].sets[i]) sess.ex[eid].sets[i]={w:'',r:'',done:false};
+  sess.ex[eid].sets[i].done=!sess.ex[eid].sets[i].done;
+  const w=WO.find(w=>w.id===wid); const ex=w.ex.find(e=>e.id===eid);
+  sess.ex[eid].done=sess.ex[eid].sets.filter(s=>s.done).length>=ex.s;
+  save(); vibe();
+  const el=document.getElementById('ex-'+wid+'-'+eid);
+  if(el){const nh=renderEx(ex,sess,wid);const tmp=document.createElement('div');tmp.innerHTML=nh;const nel=tmp.firstElementChild;nel.classList.add('open');el.replaceWith(nel);}
+  renderStats(); renderOLBanners();
+}
+function setFeel(wid,eid,v) {
+  const sess=getSess(wid); if(!sess.ex[eid]) sess.ex[eid]={sets:[],done:false,feel:null,notes:''};
+  sess.ex[eid].feel=v; save();
+  const w=WO.find(w=>w.id===wid); const ex=w.ex.find(e=>e.id===eid);
+  const el=document.getElementById('ex-'+wid+'-'+eid);
+  if(el){const nh=renderEx(ex,sess,wid);const tmp=document.createElement('div');tmp.innerHTML=nh;const nel=tmp.firstElementChild;nel.classList.add('open');el.replaceWith(nel);}
+}
+function updExNotes(wid,eid,v) { const sess=getSess(wid); if(!sess.ex[eid]) sess.ex[eid]={sets:[],done:false,feel:null,notes:''}; sess.ex[eid].notes=v; save(); }
+function updateSessNotes(wid,v) { const s=getSess(wid); s.notes=v; save(); }
+function addHist(id,status,sess=null) {
+  const w=WO.find(w=>w.id===id);
+  state.history.unshift({date:new Date().toISOString(),dayId:id,dayName:w.day,workoutName:w.name,status,
+    doneEx:sess?Object.keys(sess.ex||{}).filter(id=>sess.ex[id]&&sess.ex[id].done).length:0,
+    totalEx:w.ex.length,vol:sess?sessVol(sess):0,
+    dur:sess&&sess.startTime&&sess.endTime?Math.round((new Date(sess.endTime)-new Date(sess.startTime))/6e4):0});
+}
+
+// ── HISTORY ──
+function renderHistory() {
+  const cont=document.getElementById('histList');
+  if(!state.history||!state.history.length){cont.innerHTML='<div style="text-align:center;color:var(--text-muted);font-family:DM Mono,monospace;font-size:11px;padding:40px;letter-spacing:1px">NO HISTORY YET</div>';return;}
+  cont.innerHTML=state.history.slice(0,50).map(h=>{
+    const d=new Date(h.date);
+    return '<div class="hist-item"><div class="hist-dot '+h.status+'"></div><div class="hist-info">'
+      +'<div class="hist-date">'+d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</div>'
+      +'<div class="hist-title">'+h.dayName+' — '+h.workoutName+'</div>'
+      +'<div class="hist-meta">'+(h.status==='done'?h.doneEx+'/'+h.totalEx+' ex · '+(h.dur||0)+' min':'SKIPPED')+'</div></div>'
+      +(h.status==='done'?'<div class="hist-vol">'+(h.vol>=1000?(h.vol/1000).toFixed(1)+'K':h.vol)+'<div class="hist-vol-lbl">lbs</div></div>':'<div style="color:var(--red);font-family:DM Mono,monospace">✗</div>')
+      +'</div>';
+  }).join('');
+}
+
+// ── CHARTS ──
+function openChart(type) {
+  document.getElementById('chartModal').classList.add('show');
+  const titles={completions:'WEEKLY COMPLETIONS',streak:'COMPLETION HISTORY',volume:'WEEKLY VOLUME'};
+  document.getElementById('chartTitle').textContent=titles[type]||'TREND';
+  setTimeout(()=>drawChart(type),80);
+}
+function drawChart(type) {
+  const canvas=document.getElementById('modalChart'); const ctx=canvas.getContext('2d');
+  const dpr=window.devicePixelRatio||1; const w=canvas.parentElement.clientWidth-28, h=180;
+  canvas.width=w*dpr; canvas.height=h*dpr; canvas.style.width=w+'px'; canvas.style.height=h+'px'; ctx.scale(dpr,dpr);
+  const wks=Array.from({length:8},(_,i)=>{const d=new Date();d.setDate(d.getDate()-i*7);return wkKey(d)}).reverse();
+  const labels=wks.map(k=>'W'+k.split('-')[1]);
+  const vals=type==='volume'
+    ?wks.map(wk=>WO.reduce((s,wo)=>{const sess=state.sessions[wk+'-'+wo.id];return s+(sess?sessVol(sess):0)},0))
+    :wks.map(wk=>WO.filter(wo=>state.sessions[wk+'-'+wo.id]?.status==='done').length);
+  const max=Math.max(...vals,1);
+  const pad={l:38,r:8,t:8,b:24}; const cw=w-pad.l-pad.r, ch=h-pad.t-pad.b;
+  const xp=i=>pad.l+(i/(vals.length-1))*cw; const yp=v=>pad.t+ch-((v/max)*ch);
+  ctx.strokeStyle='#1e1e1e'; ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=pad.t+(i/4)*ch;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+cw,y);ctx.stroke();ctx.fillStyle='#444';ctx.font='8px DM Mono';ctx.textAlign='right';ctx.fillText(Math.round(max-(i/4)*max),pad.l-3,y+3);}
+  const g=ctx.createLinearGradient(0,pad.t,0,h);g.addColorStop(0,'rgba(201,168,76,.3)');g.addColorStop(1,'rgba(201,168,76,0)');
+  ctx.beginPath();ctx.moveTo(xp(0),yp(vals[0]));vals.forEach((_,i)=>ctx.lineTo(xp(i),yp(vals[i])));ctx.lineTo(xp(vals.length-1),h);ctx.lineTo(xp(0),h);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+  ctx.beginPath();ctx.moveTo(xp(0),yp(vals[0]));vals.forEach((_,i)=>ctx.lineTo(xp(i),yp(vals[i])));ctx.strokeStyle='#c9a84c';ctx.lineWidth=2;ctx.stroke();
+  vals.forEach((v,i)=>{ctx.beginPath();ctx.arc(xp(i),yp(v),3,0,Math.PI*2);ctx.fillStyle='#c9a84c';ctx.fill();});
+  ctx.fillStyle='#444';ctx.font='8px DM Mono';ctx.textAlign='center';labels.forEach((l,i)=>ctx.fillText(l,xp(i),h-4));
+}
+
+// ── WEIGHT ──
+function logWeight() {
+  const v=parseFloat(document.getElementById('wInp').value);
+  if(isNaN(v)||v<100||v>400){showToast('ENTER VALID WEIGHT');return;}
+  const today=new Date().toISOString().split('T')[0];
+  state.weightLog=state.weightLog.filter(e=>e.date!==today);
+  state.weightLog.push({date:today,weight:v});
+  state.weightLog.sort((a,b)=>a.date.localeCompare(b.date));
+  save(); renderBody(); document.getElementById('wInp').value=''; showToast(v+' LBS LOGGED');
+}
+function renderBody() { drawWeightChart(); renderWeightList(); renderPhotos(); }
+function renderWeightList() {
+  document.getElementById('wList').innerHTML=(state.weightLog||[]).slice().reverse().slice(0,10).map(e=>{
+    const d=new Date(e.date+'T12:00:00');
+    return '<div class="w-hist-row"><div class="w-hist-info"><div class="w-hist-date">'+d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</div><div class="w-hist-val">'+e.weight+' <span style="font-size:12px;color:var(--text-muted)">LBS</span></div></div></div>';
+  }).join('');
+}
+function drawWeightChart() {
+  const canvas=document.getElementById('wChart'); if(!canvas)return;
+  const ctx=canvas.getContext('2d'); const entries=(state.weightLog||[]).slice(-12);
+  if(entries.length<2){ctx.clearRect(0,0,canvas.width,canvas.height);return;}
+  const dpr=window.devicePixelRatio||1; const w=canvas.parentElement.clientWidth-28, h=130;
+  canvas.width=w*dpr; canvas.height=h*dpr; canvas.style.width=w+'px'; canvas.style.height=h+'px'; ctx.scale(dpr,dpr);
+  const vals=entries.map(e=>e.weight); const mn=Math.min(...vals)-2, mx=Math.max(...vals)+2;
+  const pad={l:38,r:8,t:8,b:24}; const cw=w-pad.l-pad.r, ch=h-pad.t-pad.b;
+  const xp=i=>pad.l+(i/(entries.length-1))*cw; const yp=v=>pad.t+ch-((v-mn)/(mx-mn))*ch;
+  ctx.strokeStyle='#1e1e1e'; ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=pad.t+(i/4)*ch;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+cw,y);ctx.stroke();ctx.fillStyle='#444';ctx.font='8px DM Mono';ctx.textAlign='right';ctx.fillText((mx-(i/4)*(mx-mn)).toFixed(1),pad.l-3,y+3);}
+  const g=ctx.createLinearGradient(0,pad.t,0,h);g.addColorStop(0,'rgba(201,168,76,.3)');g.addColorStop(1,'rgba(201,168,76,0)');
+  ctx.beginPath();ctx.moveTo(xp(0),yp(vals[0]));entries.forEach((_,i)=>ctx.lineTo(xp(i),yp(entries[i].weight)));ctx.lineTo(xp(entries.length-1),h);ctx.lineTo(xp(0),h);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+  ctx.beginPath();ctx.moveTo(xp(0),yp(vals[0]));entries.forEach((_,i)=>ctx.lineTo(xp(i),yp(entries[i].weight)));ctx.strokeStyle='#c9a84c';ctx.lineWidth=2;ctx.stroke();
+  entries.forEach((e,i)=>{ctx.beginPath();ctx.arc(xp(i),yp(e.weight),3,0,Math.PI*2);ctx.fillStyle='#c9a84c';ctx.fill();});
+  ctx.fillStyle='#444';ctx.font='8px DM Mono';ctx.textAlign='center';
+  const step=Math.max(1,Math.floor(entries.length/4));
+  entries.forEach((e,i)=>{if(i%step===0||i===entries.length-1){const d=new Date(e.date+'T12:00:00');ctx.fillText((d.getMonth()+1)+'/'+d.getDate(),xp(i),h-4);}});
+}
+
+// ── PHOTOS ──
+function addPhoto(e) {
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader(); r.onload=ev=>{
+    photos.unshift({date:new Date().toISOString(),data:ev.target.result});
+    if(photos.length>10) photos=photos.slice(0,10);
+    save(); renderPhotos(); showToast('PHOTO SAVED');
+  }; r.readAsDataURL(f);
+}
+function renderPhotos() {
+  const g=document.getElementById('photoGrid'); if(!photos.length){g.innerHTML='';return;}
+  g.innerHTML=photos.map(p=>{const d=new Date(p.date);return '<div class="photo-thumb"><img src="'+p.data+'"><div class="photo-date">'+d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</div></div>';}).join('');
+}
+
+// ── CSV ──
+function exportCSV() {
+  const rows=[['Date','Day','Workout','Status','Volume lbs','Duration min','Exercises Done','Total']];
+  (state.history||[]).forEach(h=>rows.push([new Date(h.date).toLocaleDateString(),h.dayName,h.workoutName,h.status,h.vol||0,h.dur||0,h.doneEx||0,h.totalEx||0]));
+  const blob=new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});
+  const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='bret_workouts.csv'; a.click(); URL.revokeObjectURL(url);
+  showToast('CSV EXPORTED');
+}
+
+// ── THEME ──
+function toggleTheme() { document.body.classList.toggle('light'); localStorage.setItem(THEME_STORE,document.body.classList.contains('light')?'light':'dark'); }
+
+// ── TOAST ──
+function showToast(m) { const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500); }
+
+// ── NAV ──
+function switchPage(id,el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active'); el.classList.add('active');
+  if(id==='history') renderHistory();
+  if(id==='body') renderBody();
+}
+
+// ── RENDER ALL ──
+function renderAll() { updateDate(); renderBar(); renderStats(); renderPRBanners(); renderOLBanners(); renderCards(); }
+
+// ── INIT ──
+if(localStorage.getItem(THEME_STORE)==='light') document.body.classList.add('light');
+try{const p=localStorage.getItem(PHOTO_STORE);if(p)photos=JSON.parse(p);}catch(e){}
+renderAll();
+setInterval(updateDate,60000);
+cloudInit();
+</script>
+</body>
+</html>
